@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Search: "{{ query }}" // AatmaKosh{% endblock %}
+
+{% block content %}
+<div class="reader-container" style="max-width: 750px;">
+    <h2 style="font-family: var(--font-serif); margin-bottom: 1.5rem;">Search Entries</h2>
+
+    <!-- Search Input Form -->
+    <form method="GET" action="{{ url_for('search.index') }}" style="margin-bottom: 2rem;">
+        <div class="intent-input-wrapper">
+            <input type="text" name="q" class="intent-box" placeholder="Type words to search..." value="{{ query }}" autofocus autocomplete="off">
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            You can use search filters like <code>type:belief</code>, <code>tag:philosophy</code>, or <code>confidence:&gt;0.7</code>.
+        </div>
+    </form>
+
+    <!-- Search Filter Dashboard -->
+    {% if parsed_query and (parsed_query.type or parsed_query.tag or parsed_query.confidence_val is not None) %}
+        <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--border-radius-md); margin-bottom: 2rem; font-size: 0.85rem;">
+            <div style="font-weight: 600; text-transform: uppercase; color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 0.5rem;">Active Filters</div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                {% if parsed_query.type %}
+                    <span class="meta-pill">Type: <strong>{{ parsed_query.type }}</strong></span>
+                {% endif %}
+                {% if parsed_query.tag %}
+                    <span class="meta-pill">Tag: <strong>#{{ parsed_query.tag }}</strong></span>
+                {% endif %}
+                {% if parsed_query.confidence_val is not None %}
+                    <span class="meta-pill">Confidence: <strong>{{ parsed_query.confidence_op }}{{ parsed_query.confidence_val }}</strong></span>
+                {% endif %}
+                {% if parsed_query.text_query %}
+                    <span class="meta-pill">Search Words: <strong>"{{ parsed_query.text_query }}"</strong></span>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Search Results List -->
+    {% if results %}
+        <h3 style="font-size: 0.95rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 1rem; letter-spacing: 0.05em;">Found {{ results|length }} pages</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% for entry in results %}
+                <div style="border-left: 3px solid var(--color-{{ entry.entry_type.lower() }}, var(--color-default)); padding-left: 1.25rem;">
+                    <div style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem;">
+                        <a href="{{ url_for('entries.view', slug=entry.slug) }}" style="text-decoration: none; color: var(--text-primary);" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                            {{ entry.title }}
+                        </a>
+                    </div>
+                    {% if entry.subtitle %}
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic; margin-bottom: 0.5rem;">{{ entry.subtitle }}</div>
+                    {% endif %}
+                    
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <span class="meta-pill" style="font-size: 0.7rem; padding: 0.1rem 0.4rem; background-color: var(--color-{{ entry.entry_type.lower() }}, var(--color-default)); color: var(--bg-primary);">
+                            {{ entry.entry_type | replace('_', ' ') | title }}
+                        </span>
+                        <span>Certainty: {{ (entry.confidence_score * 100) | int }}%</span>
+                        <span>Status: {{ entry.epistemic_status }}</span>
+                        <span>Date: {{ (entry.historical_anchor_date or entry.created_at) | dateformat }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% elif query %}
+        <p style="font-style: italic; color: var(--text-secondary); text-align: center; margin-top: 3rem;">No pages match your search. Try other words.</p>
+    {% endif %}
+</div>
+{% endblock %}

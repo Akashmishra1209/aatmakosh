@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Calendar // AatmaKosh{% endblock %}
+
+{% block content %}
+<div class="reader-container" style="max-width: 900px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-serif); margin: 0;">My Calendar</h2>
+        
+        <!-- Year Selection Form -->
+        <form method="GET" action="{{ url_for('navigation.calendar') }}" style="display: flex; gap: 0.5rem; align-items: center;">
+            <label for="year-select" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Select Year</label>
+            <select name="year" id="year-select" class="form-control" style="width: auto; padding: 0.25rem 2rem 0.25rem 1rem;" onchange="this.form.submit()">
+                {% for yr in available_years %}
+                    <option value="{{ yr }}" {% if yr == current_year %}selected{% endif %}>{{ yr }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <!-- Color Legend -->
+    <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem; font-size: 0.8rem; background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 0.75rem 1rem; border-radius: var(--border-radius-md);">
+        <span style="color: var(--text-secondary); font-weight: 500;">How much I wrote:</span>
+        <div style="display: flex; gap: 0.25rem; align-items: center;">
+            <div style="width: 14px; height: 14px; background-color: var(--bg-secondary); border-radius: var(--border-radius-sm); border: 1px solid var(--border-color);"></div>
+            <span>0</span>
+        </div>
+        <div style="display: flex; gap: 0.25rem; align-items: center;">
+            <div style="width: 14px; height: 14px; background-color: rgba(39, 39, 42, 0.15); border-radius: var(--border-radius-sm);"></div>
+            <span>1 page</span>
+        </div>
+        <div style="display: flex; gap: 0.25rem; align-items: center;">
+            <div style="width: 14px; height: 14px; background-color: rgba(39, 39, 42, 0.35); border-radius: var(--border-radius-sm);"></div>
+            <span>2 pages</span>
+        </div>
+        <div style="display: flex; gap: 0.25rem; align-items: center;">
+            <div style="width: 14px; height: 14px; background-color: rgba(39, 39, 42, 0.6); border-radius: var(--border-radius-sm);"></div>
+            <span>3 pages</span>
+        </div>
+        <div style="display: flex; gap: 0.25rem; align-items: center;">
+            <div style="width: 14px; height: 14px; background-color: var(--text-primary); border-radius: var(--border-radius-sm);"></div>
+            <span>4+ pages</span>
+        </div>
+        <span style="margin-left: auto; color: var(--text-secondary); font-style: italic;">* Click a square to see pages from that day.</span>
+    </div>
+
+    <!-- Calendar Grid Matrix -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem;">
+        {% for month in months_data %}
+            <div class="calendar-month-grid">
+                <h3 style="grid-column: span 7; text-align: center; font-size: 1rem; font-family: var(--font-serif); margin-bottom: 0.75rem;">
+                    {{ month.name }}
+                </h3>
+                
+                <!-- Day Headers -->
+                {% for day_name in ['S', 'M', 'T', 'W', 'T', 'F', 'S'] %}
+                    <div class="calendar-day-header">{{ day_name }}</div>
+                {% endfor %}
+                
+                <!-- Day Cells -->
+                {% for week in month.weeks %}
+                    {% for day in week %}
+                        {% if day == 0 %}
+                            <div style="visibility: hidden;"></div>
+                        {% else %}
+                            {% set date_str = "%s-%02d-%02d" | format(current_year, month.month_num, day) %}
+                            {% set count = density_map.get(date_str, 0) %}
+                            
+                            {% set density_class = "" %}
+                            {% if count >= 4 %}{% set density_class = "has-entries-4" %}
+                            {% elif count == 3 %}{% set density_class = "has-entries-3" %}
+                            {% elif count == 2 %}{% set density_class = "has-entries-2" %}
+                            {% elif count == 1 %}{% set density_class = "has-entries-1" %}
+                            {% endif %}
+                            
+                            {% if count > 0 %}
+                                <a href="{{ url_for('search.index', q=date_str) }}" class="calendar-day-cell {{ density_class }}" title="{{ date_str }}: {{ count }} pages" style="text-decoration: none;">
+                                    {{ day }}
+                                </a>
+                            {% else %}
+                                <div class="calendar-day-cell" title="{{ date_str }}: 0 pages">
+                                    {{ day }}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

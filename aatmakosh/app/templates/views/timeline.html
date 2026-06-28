@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Timeline // AatmaKosh{% endblock %}
+
+{% block content %}
+<div class="reader-container" style="max-width: 750px;">
+    <h2 style="font-family: var(--font-serif); margin-bottom: 2rem;">My Life Timeline</h2>
+
+    {% if timeline_data %}
+        <div style="border-left: 2px solid var(--border-color); padding-left: 2rem; margin-left: 1rem; position: relative;">
+            {% for year, months in timeline_data.items() %}
+                <!-- Year Header -->
+                <div style="position: relative; margin-top: 2rem; margin-bottom: 1.5rem;">
+                    <!-- Timeline node dot -->
+                    <div style="position: absolute; left: calc(-2rem - 6px); top: 8px; width: 10px; height: 10px; border-radius: 50%; background-color: var(--accent-color); border: 2px solid var(--bg-primary);"></div>
+                    <h3 style="font-size: 1.5rem; font-family: var(--font-serif); font-weight: 700; margin: 0; line-height: 1;">{{ year }}</h3>
+                </div>
+
+                {% for month, entries in months.items() %}
+                    <!-- Month Subgroup -->
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.75rem; font-weight: 600;">{{ month }}</h4>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            {% for entry in entries %}
+                                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--border-radius-md); transition: var(--transition-smooth);" onmouseover="this.style.borderColor='var(--text-primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.25rem;">
+                                        <div style="font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600;">
+                                            <a href="{{ url_for('entries.view', slug=entry.slug) }}" style="text-decoration: none; color: var(--text-primary);">{{ entry.title }}</a>
+                                        </div>
+                                        <span class="meta-pill" style="font-size: 0.7rem; padding: 0.15rem 0.5rem; background-color: var(--color-{{ entry.entry_type.lower() }}, var(--color-default)); color: var(--bg-primary);">
+                                            {{ entry.entry_type | replace('_', ' ') | title }}
+                                        </span>
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary); display: flex; gap: 1rem;">
+                                        <span>Date: {{ entry.sort_date | dateformat }}</span>
+                                        <span>Certainty: {{ (entry.confidence_score * 100) | int }}%</span>
+                                        <span>Status: {{ entry.epistemic_status }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="font-style: italic; color: var(--text-secondary);">No pages created yet. Write a page to start mapping your timeline.</p>
+    {% endif %}
+</div>
+{% endblock %}

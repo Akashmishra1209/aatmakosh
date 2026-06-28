@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if chapter %}Edit Era: {{ chapter.title }}{% else %}Create Life Era{% endif %} // AatmaKosh
+{% endblock %}
+
+{% block content %}
+<div class="reader-container" style="max-width: 650px;">
+    <h2 style="font-family: var(--font-serif); margin-bottom: 2rem;">
+        {% if chapter %}Edit Life Era{% else %}Create a New Life Era{% endif %}
+    </h2>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="form-group">
+            <label for="title">Era Title</label>
+            <input type="text" name="title" id="title" class="form-control" value="{{ chapter.title if chapter else '' }}" placeholder="e.g. College Days, My First Job" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label for="summary">Era Description / Summary</label>
+            <textarea name="summary" id="summary" class="form-control" style="min-height: 150px; font-family: var(--font-serif);" placeholder="Write a short summary description of this era...">{{ chapter.summary if chapter else '' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="start_date">Start Date</label>
+                <input type="date" name="start_date" id="start_date" class="form-control" value="{{ chapter.start_date if chapter else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="end_date">End Date (leave blank if this is your current era)</label>
+                <input type="date" name="end_date" id="end_date" class="form-control" value="{{ chapter.end_date if chapter and chapter.end_date else '' }}">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; align-items: center; margin-top: 1rem;">
+            <button type="submit" class="btn btn-primary">Save Era</button>
+            {% if chapter %}
+                <button type="submit" form="delete-era-form" class="btn" style="color: var(--color-intellectual); border-color: rgba(220, 38, 38, 0.2);">Delete Era</button>
+            {% endif %}
+            <a href="{% if chapter %}{{ url_for('navigation.view_chapter', chapter_id=chapter.id) }}{% else %}{{ url_for('navigation.chapters_list') }}{% endif %}" class="btn">Cancel</a>
+        </div>
+    </form>
+    
+    {% if chapter %}
+        <form id="delete-era-form" action="{{ url_for('navigation.delete_chapter', chapter_id=chapter.id) }}" method="POST" onsubmit="return confirm('Deleting this era will not delete its pages. It will only remove the era category from them. Are you sure?');" style="display: none;"></form>
+    {% endif %}
+</div>
+{% endblock %}

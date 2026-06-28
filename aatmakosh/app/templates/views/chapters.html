@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Life Eras (Chapters) // AatmaKosh{% endblock %}
+
+{% block content %}
+<div class="reader-container" style="max-width: 750px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-serif); margin: 0;">Life Eras (Chapters)</h2>
+        <a href="{{ url_for('navigation.create_chapter') }}" class="btn btn-primary">Create Life Era</a>
+    </div>
+    
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2.5rem; line-height: 1.4;">
+        Specify major eras of your life. Adding start and end dates groups your thoughts into time chapters (e.g. School, First Job).
+    </p>
+
+    {% if chapters %}
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            {% for chapter in chapters %}
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); position: relative;">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
+                        {{ chapter.start_date | dateformat }} — {{ chapter.end_date | dateformat if chapter.end_date else 'Present' }}
+                    </div>
+                    
+                    <h3 style="font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 0.75rem;">
+                        <a href="{{ url_for('navigation.view_chapter', chapter_id=chapter.id) }}" style="text-decoration: none; color: var(--text-primary);">{{ chapter.title }}</a>
+                    </h3>
+                    
+                    {% if chapter.summary %}
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); font-family: var(--font-serif); line-height: 1.5; margin-bottom: 1rem;">
+                            {{ chapter.summary }}
+                        </p>
+                    {% endif %}
+                    
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <a href="{{ url_for('navigation.view_chapter', chapter_id=chapter.id) }}" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Open Era</a>
+                        <a href="{{ url_for('navigation.edit_chapter', chapter_id=chapter.id) }}" style="font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); text-decoration: none;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">Edit</a>
+                        <form action="{{ url_for('navigation.delete_chapter', chapter_id=chapter.id) }}" method="POST" onsubmit="return confirm('Deleting this era will not delete its pages. It will only remove the era category from them. Are you sure?');" style="margin: 0; display: inline;">
+                            <button type="submit" style="background: none; border: none; padding: 0; color: var(--color-intellectual); font-size: 0.8rem; font-weight: 500; cursor: pointer; text-decoration: none;">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="font-style: italic; color: var(--text-secondary); text-align: center; margin-top: 3rem;">No life eras created yet. Click 'Create Life Era' to define your first era.</p>
+    {% endif %}
+</div>
+{% endblock %}

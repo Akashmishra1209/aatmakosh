@@ -1,0 +1,469 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if entry %}Edit: {{ entry.title }}{% else %}Write New Entry{% endif %} // AatmaKosh
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    <h2 style="font-family: var(--font-serif); margin-bottom: 2rem;">
+        {% if entry %}Edit: {{ entry.title }}{% else %}Write New Entry{% endif %}
+    </h2>
+
+    <!-- Draft restore notifier -->
+    <div id="restore-draft-container" style="display: none; background-color: var(--accent-glow); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--border-radius-md); margin-bottom: 1.5rem; font-size: 0.85rem;">
+        <span style="display: block; margin-bottom: 0.5rem;">💡 Found an unsaved local draft for this entry that is different from the saved text.</span>
+        <button id="btn-restore-draft" class="btn btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Restore Draft</button>
+        <button id="btn-discard-draft" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.8rem; margin-left: 0.5rem;">Discard</button>
+    </div>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Entry Metadata Configuration Panel -->
+        <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <h3 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                Entry Details & Settings
+            </h3>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title">Entry Name / Title</label>
+                    <input type="text" name="title" id="title" class="form-control" value="{{ entry.title if entry else '' }}" placeholder="Enter Entry Title (e.g., Free Will)" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="subtitle">Short Description (Subtitle)</label>
+                    <input type="text" name="subtitle" id="subtitle" class="form-control" value="{{ entry.subtitle if entry else '' }}" placeholder="Optional short summary sentence" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="entry_type">Entry Type</label>
+                    <select name="entry_type" id="entry_type" class="form-control">
+                        {% set type_options = [
+                            ('definition', 'Self-Definition (Identity, character traits & who I am)'),
+                            ('belief', 'Belief (What I believe)'),
+                            ('principle', 'Rule (My rule of life)'),
+                            ('value', 'Value (What is important to me)'),
+                            ('memory', 'Memory (Things I remember)'),
+                            ('story', 'Story (Long narrative)'),
+                            ('conversation', 'Conversation (Talks with others)'),
+                            ('experience', 'Experience (Activity I did)'),
+                            ('concept', 'Idea (Abstract concept)'),
+                            ('skill', 'Skill (Thing I know how to do)'),
+                            ('idea', 'Spark (Raw unformed thought)'),
+                            ('lesson', 'Lesson (What I learned)'),
+                            ('people', 'Person Profile (People)'),
+                            ('place', 'Place (Geographic location)'),
+                            ('object', 'Object (Important physical item)'),
+                            ('strength_weakness', 'Strength / Weakness (Me)'),
+                            ('success_failure_regret', 'Success / Failure / Regret (Past actions)'),
+                            ('annual_synthesis', 'Yearly Review (Annual summary)')
+                        ] %}
+                        {% for type_val, type_lbl in type_options %}
+                            <option value="{{ type_val }}" {% if entry and entry.entry_type == type_val %}selected{% elif not entry and type_val == 'idea' %}selected{% endif %}>
+                                {{ type_lbl }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="epistemic_status">How sure are you?</label>
+                    <select name="epistemic_status" id="epistemic_status" class="form-control">
+                        {% set status_options = [
+                            ('Hypothesis', 'Just a Guess (Hypothesis)'),
+                            ('Theory', 'I think so (Theory)'),
+                            ('Established-Fact', 'Known Fact'),
+                            ('Axiom', 'Absolutely True (Rule)'),
+                            ('Obsolete-View', 'Old Idea (No longer true)')
+                        ] %}
+                        {% for status_val, status_lbl in status_options %}
+                            <option value="{{ status_val }}" {% if entry and entry.epistemic_status == status_val %}selected{% endif %}>
+                                {{ status_lbl }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="confidence_score">How sure am I? (Certainty): <span id="conf-val">50</span>%</label>
+                    <input type="range" name="confidence_score" id="confidence_score" class="form-control" min="0.0" max="1.0" step="0.05" value="{{ entry.confidence_score if entry else 0.5 }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="energy_metric">My Energy Level (1 = Low, 5 = High)</label>
+                    <select name="energy_metric" id="energy_metric" class="form-control">
+                        {% for i in range(1, 6) %}
+                            <option value="{{ i }}" {% if entry and entry.energy_metric == i %}selected{% elif not entry and i == 3 %}selected{% endif %}>{{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="mood_valence">My Feeling / Mood</label>
+                    <input type="text" name="mood_valence" id="mood_valence" class="form-control" value="{{ entry.mood_valence if entry else 'Calm' }}" placeholder="e.g., Calm, Happy, Tired, Sad" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="historical_anchor_date">When did this happen? (Date)</label>
+                    <input type="text" name="historical_anchor_date" id="historical_anchor_date" class="form-control" value="{{ entry.historical_anchor_date if entry else '' }}" placeholder="Format: YYYY-MM-DD (e.g. 2026-06-27)" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="life_chapter_id">Life Era (Chapter)</label>
+                    <select name="life_chapter_id" id="life_chapter_id" class="form-control">
+                        <option value="">-- No Life Era --</option>
+                        {% for chapter in life_chapters %}
+                            <option value="{{ chapter.id }}" {% if entry and entry.life_chapter_id == chapter.id %}selected{% endif %}>
+                                {{ chapter.title }} ({{ chapter.start_date | dateformat }} - {{ chapter.end_date | dateformat if chapter.end_date else 'Present' }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="parent_id">Main Category (Parent Entry)</label>
+                    <select name="parent_id" id="parent_id" class="form-control">
+                        <option value="">-- No Parent Entry --</option>
+                        {% for item in all_entries %}
+                            <option value="{{ item.id }}" {% if entry and entry.parent_id == item.id %}selected{% endif %}>
+                                {{ item.title }} ({{ item.entry_type }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="aliases">Other names for this entry (comma-separated)</label>
+                    <input type="text" name="aliases" id="aliases" class="form-control" value="{{ entry.aliases if entry else '' }}" placeholder="e.g. Agency, Choice" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="tags">Tags / Labels (comma-separated)</label>
+                    <input type="text" name="tags" id="tags" class="form-control" value="{{ tags_string if entry else '' }}" placeholder="e.g. travel, thoughts, school" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="defined_by">Defined By / Source / Attributed To (किसने दी / स्रोत)</label>
+                    <input type="text" name="defined_by" id="defined_by" class="form-control" value="{{ entry.defined_by if entry else '' }}" placeholder="e.g. Self, Mom, John, Book Title" autocomplete="off">
+                    <small style="color: var(--text-secondary); font-size: 0.72rem;">Who defined this concept, who gave this opinion, or where did it originate.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="review_cycle_interval">Remind me to check this in (Days)</label>
+                    <input type="number" name="review_cycle_interval" id="review_cycle_interval" class="form-control" value="{{ entry.review_cycle_interval if entry else 365 }}" placeholder="365" min="1">
+                    <small style="color: var(--text-secondary); font-size: 0.72rem;">Interval for re-reading/reviewing this entry.</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Split Editor Layout for WYSIWYG Live Preview -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+            
+            <!-- Left Pane: Writing input -->
+            <div class="form-group" style="display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <label for="body-content-editor" style="margin-bottom: 0; font-weight: bold; color: var(--text-primary);">Writing Area (Type Content Here)</label>
+                    <label class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; cursor: pointer; text-transform: none; font-weight: normal; margin: 0;">
+                        📸 Attach Media
+                        <input type="file" id="media-uploader-input" accept="image/*,video/*,audio/*" style="display: none;">
+                    </label>
+                </div>
+                
+                <textarea name="body_content" id="body-content-editor" class="form-control" style="flex-grow: 1; min-height: 450px;" data-entry-id="{{ entry.id if entry else 'new_entry' }}" placeholder="Type entry contents using Markdown. Type [[ to search and link to other entries..." required>{{ entry.body_content if entry else '' }}</textarea>
+            </div>
+
+            <!-- Right Pane: Live WYSIWYG Rendered View + Cognitive Mirror Tab -->
+            <div style="display: flex; flex-direction: column;">
+                <div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.5rem; padding-bottom: 0.25rem; align-items: center;">
+                    <button type="button" id="tab-btn-preview" class="btn btn-tab active" style="background: transparent; border: none; border-bottom: 2px solid var(--text-primary); font-weight: bold; padding: 0.25rem 0.5rem; cursor: pointer; color: var(--text-primary); border-radius: 0; outline: none;">Live Preview</button>
+                    {% if settings.gemini_enable == 'true' %}
+                    <button type="button" id="tab-btn-mirror" class="btn btn-tab" style="background: transparent; border: none; border-bottom: 2px solid transparent; font-weight: bold; padding: 0.25rem 0.5rem; cursor: pointer; color: var(--text-secondary); border-radius: 0; outline: none; display: flex; align-items: center; gap: 0.35rem;">
+                        🔮 Cognitive Mirror
+                    </button>
+                    {% endif %}
+                </div>
+                
+                <!-- Tab pane 1: Preview -->
+                <div id="tab-content-preview" style="display: block; flex-grow: 1;">
+                    <div id="wysiwyg-preview-pane" class="entry-body" style="border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 1rem; background-color: var(--bg-card); overflow-y: auto; max-height: 495px; min-height: 450px;">
+                        <!-- Parsed HTML content will render here in real time -->
+                    </div>
+                </div>
+
+                {% if settings.gemini_enable == 'true' %}
+                <!-- Tab pane 2: Gemini Mirror -->
+                <div id="tab-content-mirror" style="display: none; flex-direction: column; flex-grow: 1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">Reflect on your thoughts, detect biases, and get Socratic insight.</span>
+                        <button type="button" id="btn-reflect-ai" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.75rem; border-color: var(--text-secondary); color: var(--text-primary); background-color: var(--bg-card); font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; outline: none;">
+                            🔮 Reflect & Analyze
+                        </button>
+                    </div>
+                    <div id="gemini-mirror-pane" class="entry-body" style="border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 1rem; background-color: var(--bg-card); overflow-y: auto; max-height: 455px; min-height: 410px;">
+                        <p style="color: var(--text-secondary); font-style: italic; text-align: center; margin-top: 3rem;">
+                            Click "Reflect & Analyze" to invoke the Cognitive Mirror and get Socratic insights.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+        </div>
+
+        <div style="display: flex; gap: 1rem; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary">Save Entry</button>
+            <a href="{% if entry %}{{ url_for('entries.view', slug=entry.slug) }}{% else %}{{ url_for('dashboard.index') }}{% endif %}" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Update confidence text percentage label
+    const confidenceSlider = document.getElementById("confidence_score");
+    const confidenceLabel = document.getElementById("conf-val");
+    if (confidenceSlider && confidenceLabel) {
+        confidenceLabel.textContent = (parseFloat(confidenceSlider.value) * 100).toFixed(0);
+        confidenceSlider.addEventListener("input", (e) => {
+            confidenceLabel.textContent = (parseFloat(e.target.value) * 100).toFixed(0);
+        });
+    }
+
+    // Epistemic Status vs Confidence Score integration (Preservation of Dead Ideas rules)
+    const statusSelect = document.getElementById("epistemic_status");
+    if (statusSelect && confidenceSlider) {
+        statusSelect.addEventListener("change", (e) => {
+            if (e.target.value === "Obsolete-View") {
+                confidenceSlider.value = 0.0;
+                confidenceLabel.textContent = "0";
+            }
+        });
+    }
+
+    // Asynchronous Live WYSIWYG Preview Render
+    const editorTextarea = document.getElementById("body-content-editor");
+    const wysiwygPreview = document.getElementById("wysiwyg-preview-pane");
+
+    function renderWYSIWYGPreview() {
+        const textVal = editorTextarea.value;
+        
+        fetch("/api/preview", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ text: textVal })
+        })
+        .then(res => res.json())
+        .then(data => {
+            wysiwygPreview.innerHTML = data.html || "<p style='color: var(--text-secondary); font-style: italic;'>Write in the textarea on the left to see the formatted output here.</p>";
+            // Re-bind hover cards to any newly rendered wikilinks
+            if (typeof initWikiLinkHoverCards === "function") {
+                initWikiLinkHoverCards();
+            }
+        })
+        .catch(err => {
+            wysiwygPreview.innerHTML = `<p style='color: var(--color-intellectual);'>Preview render failed: ${err.message}</p>`;
+        });
+    }
+
+    // Live preview update with debouncer (250ms delay)
+    let previewDebounceTimer;
+    editorTextarea.addEventListener("input", () => {
+        clearTimeout(previewDebounceTimer);
+        previewDebounceTimer = setTimeout(renderWYSIWYGPreview, 250);
+    });
+
+    // Run initial load preview render
+    renderWYSIWYGPreview();
+
+    // Asynchronous file upload handler
+    const fileInput = document.getElementById("media-uploader-input");
+    
+    if (fileInput && editorTextarea) {
+        fileInput.addEventListener("change", () => {
+            if (fileInput.files.length === 0) return;
+            
+            const file = fileInput.files[0];
+            const formData = new FormData();
+            formData.append("file", file);
+            
+            const originalBtnLabel = fileInput.parentNode.textContent;
+            fileInput.parentNode.childNodes[0].textContent = "Uploading... ⏳";
+            
+            fetch("/api/upload-media", {
+                method: "POST",
+                body: formData
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("Upload failed");
+                return res.json();
+            })
+            .then(data => {
+                // Insert markdown image linkage at cursor
+                const cursor = editorTextarea.selectionStart;
+                const text = editorTextarea.value;
+                const linkText = `\n![${file.name}](${data.url})\n`;
+                
+                editorTextarea.value = text.substring(0, cursor) + linkText + text.substring(cursor);
+                
+                // Put cursor right after inserted image link
+                const newPos = cursor + linkText.length;
+                editorTextarea.setSelectionRange(newPos, newPos);
+                editorTextarea.focus();
+                
+                fileInput.parentNode.childNodes[0].textContent = "📸 Media Attached!";
+                
+                // Force preview update immediately
+                renderWYSIWYGPreview();
+                
+                setTimeout(() => {
+                    fileInput.parentNode.childNodes[0].textContent = "📸 Attach Media";
+                }, 2000);
+            })
+            .catch(err => {
+                alert("Media upload failed. Ensure server is running and folder permissions allow write.");
+                fileInput.parentNode.childNodes[0].textContent = "❌ Upload Failed";
+                setTimeout(() => {
+                    fileInput.parentNode.childNodes[0].textContent = "📸 Attach Media";
+                }, 2000);
+            });
+        });
+    }
+
+    // Tab Switching for Preview vs Cognitive Mirror
+    const tabBtnPreview = document.getElementById("tab-btn-preview");
+    const tabBtnMirror = document.getElementById("tab-btn-mirror");
+    const tabContentPreview = document.getElementById("tab-content-preview");
+    const tabContentMirror = document.getElementById("tab-content-mirror");
+
+    if (tabBtnPreview && tabBtnMirror) {
+        tabBtnPreview.addEventListener("click", () => {
+            tabBtnPreview.classList.add("active");
+            tabBtnPreview.style.borderBottomColor = "var(--text-primary)";
+            tabBtnPreview.style.color = "var(--text-primary)";
+            
+            tabBtnMirror.classList.remove("active");
+            tabBtnMirror.style.borderBottomColor = "transparent";
+            tabBtnMirror.style.color = "var(--text-secondary)";
+            
+            tabContentPreview.style.display = "block";
+            tabContentMirror.style.display = "none";
+        });
+        
+        tabBtnMirror.addEventListener("click", () => {
+            tabBtnMirror.classList.add("active");
+            tabBtnMirror.style.borderBottomColor = "var(--text-primary)";
+            tabBtnMirror.style.color = "var(--text-primary)";
+            
+            tabBtnPreview.classList.remove("active");
+            tabBtnPreview.style.borderBottomColor = "transparent";
+            tabBtnPreview.style.color = "var(--text-secondary)";
+            
+            tabContentMirror.style.display = "flex";
+            tabContentPreview.style.display = "none";
+        });
+    }
+
+    // Cognitive Mirror Gemini Reflect Call
+    const btnReflect = document.getElementById("btn-reflect-ai");
+    const mirrorPane = document.getElementById("gemini-mirror-pane");
+    const titleInput = document.getElementById("title");
+    const subtitleInput = document.getElementById("subtitle");
+
+    if (btnReflect && mirrorPane) {
+        // Inject pulse keyframe animation dynamically if not already present
+        if (!document.getElementById("ai-mirror-styles")) {
+            const style = document.createElement("style");
+            style.id = "ai-mirror-styles";
+            style.textContent = `
+                @keyframes ai-pulse {
+                    0% { transform: scale(1); opacity: 0.6; }
+                    50% { transform: scale(1.3); opacity: 1; }
+                    100% { transform: scale(1); opacity: 0.6; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        btnReflect.addEventListener("click", () => {
+            const titleVal = titleInput ? titleInput.value.trim() : "";
+            const subtitleVal = subtitleInput ? subtitleInput.value.trim() : "";
+            const bodyVal = editorTextarea.value.trim();
+
+            if (!bodyVal) {
+                mirrorPane.innerHTML = `<div style="color: var(--color-intellectual); border: 1px solid rgba(220, 38, 38, 0.2); background-color: rgba(220, 38, 38, 0.02); padding: 1rem; border-radius: var(--border-radius-md); font-size: 0.9rem;">⚠️ Writing area is empty. Please write down some thoughts before reflecting.</div>`;
+                return;
+            }
+
+            // Set loading state
+            btnReflect.disabled = true;
+            btnReflect.textContent = "Reflecting... ⏳";
+            mirrorPane.innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 220px; gap: 1rem; color: var(--text-secondary); text-align: center;">
+                    <div style="font-size: 2rem; display: inline-block; animation: ai-pulse 1.5s infinite ease-in-out;">🔮</div>
+                    <div style="font-size: 0.85rem; font-style: italic; max-width: 300px; line-height: 1.4;">Consulting your cognitive mirror. Analyzing thought patterns and seeking database links...</div>
+                </div>
+            `;
+
+            fetch("/api/gemini/reflect", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    title: titleVal,
+                    subtitle: subtitleVal,
+                    body: bodyVal
+                })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    return res.json().then(errData => {
+                        throw new Error(errData.error || "Failed to analyze draft.");
+                    });
+                }
+                return res.json();
+            })
+            .then(data => {
+                mirrorPane.innerHTML = data.html;
+                // Re-bind hover cards to any links suggested in the reflections
+                if (typeof initWikiLinkHoverCards === "function") {
+                    initWikiLinkHoverCards();
+                }
+            })
+            .catch(err => {
+                mirrorPane.innerHTML = `
+                    <div style="color: var(--color-intellectual); border: 1px solid rgba(220, 38, 38, 0.2); background-color: rgba(220, 38, 38, 0.02); padding: 1.25rem; border-radius: var(--border-radius-md); font-size: 0.85rem; line-height: 1.6;">
+                        <strong style="display: block; margin-bottom: 0.5rem; font-size: 0.95rem;">⚠️ Mirror Reflections Failed</strong>
+                        ${err.message}<br><br>
+                        <small style="color: var(--text-secondary); display: block; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.5rem;">
+                            Please check your API key, connection settings or endpoint in the 
+                            <a href="/settings" style="color: var(--text-primary); font-weight: bold; text-decoration: underline;">Settings & Personalization</a> page, 
+                            and make sure you are connected to the internet.
+                        </small>
+                    </div>
+                `;
+            })
+            .finally(() => {
+                btnReflect.disabled = false;
+                btnReflect.textContent = "🔮 Reflect & Analyze";
+            });
+        });
+    }
+</script>
+{% endblock %}

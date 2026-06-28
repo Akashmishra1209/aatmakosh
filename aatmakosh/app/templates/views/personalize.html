@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Personalize // AatmaKosh{% endblock %}
+
+{% block content %}
+<div class="reader-container" style="max-width: 650px;">
+    <h2 style="font-family: var(--font-serif); margin-bottom: 0.5rem; font-size: 2rem;">Personalize View</h2>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2.5rem;">Customize typography, accent colors, spacing layouts, and themes of your book.</p>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 1.75rem;">
+        <!-- Visual Theme Selection -->
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Visual Theme</legend>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ui_theme" style="font-weight: 600;">Theme Mode</label>
+                    <select name="ui_theme" id="ui_theme" class="form-control">
+                        <option value="system" {% if settings.ui_theme == 'system' %}selected{% endif %}>🖥️ Follow System Preferences</option>
+                        <option value="light" {% if settings.ui_theme == 'light' %}selected{% endif %}>☀️ Light Mode</option>
+                        <option value="dark" {% if settings.ui_theme == 'dark' %}selected{% endif %}>🌙 Dark Mode</option>
+                        <option value="sepia" {% if settings.ui_theme == 'sepia' %}selected{% endif %}>📖 Sepia Cream (Warm Paper)</option>
+                        <option value="slate" {% if settings.ui_theme == 'slate' %}selected{% endif %}>🦕 Slate Teal (Cool Marine)</option>
+                        <option value="oled" {% if settings.ui_theme == 'oled' %}selected{% endif %}>🌌 OLED Midnight (Pitch Black)</option>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Choose between light, dark, or premium themes.</small>
+                </div>
+
+                <!-- Accent Color Selector -->
+                <div class="form-group">
+                    <label for="ui_accent_color" style="font-weight: 600;">Accent Color</label>
+                    <select name="ui_accent_color" id="ui_accent_color" class="form-control">
+                        <option value="charcoal" {% if settings.ui_accent_color == 'charcoal' %}selected{% endif %}>⬛ Charcoal Slate (Classic)</option>
+                        <option value="indigo" {% if settings.ui_accent_color == 'indigo' %}selected{% endif %}>🟦 Indigo Sky (Blue)</option>
+                        <option value="forest" {% if settings.ui_accent_color == 'forest' %}selected{% endif %}>🟩 Forest Emerald (Green)</option>
+                        <option value="crimson" {% if settings.ui_accent_color == 'crimson' %}selected{% endif %}>🟥 Crimson Rose (Red)</option>
+                        <option value="violet" {% if settings.ui_accent_color == 'violet' %}selected{% endif %}>🟪 Amethyst Purple (Violet)</option>
+                        <option value="custom" {% if settings.ui_accent_color == 'custom' %}selected{% endif %}>🎨 Custom Accent Color...</option>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Color highlights, links, and sidebar highlights.</small>
+                </div>
+            </div>
+
+            <!-- Custom Accent Hex Picker Group -->
+            <div class="form-group" id="custom-accent-group" style="display: none; margin-top: 0.5rem; border-top: 1px dashed var(--border-color); padding-top: 1rem;">
+                <label for="ui_custom_accent" style="font-weight: 600; display: block; margin-bottom: 0.5rem;">Choose Custom Color</label>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <input type="color" name="ui_custom_accent" id="ui_custom_accent" value="{{ settings.ui_custom_accent or '#27272a' }}" style="width: 50px; height: 38px; padding: 2px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color); cursor: pointer; background: transparent;">
+                    <span style="font-size: 0.85rem; font-family: var(--font-mono); color: var(--text-primary);" id="custom-accent-hex-label">{{ settings.ui_custom_accent or '#27272a' }}</span>
+                </div>
+                <small style="color: var(--text-secondary); font-size: 0.75rem; display: block; margin-top: 0.25rem;">Select your own custom hue for active borders and buttons.</small>
+            </div>
+        </fieldset>
+
+        <!-- Typography Customization -->
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Typography & Spacing</legend>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ui_font" style="font-weight: 600;">Font Style</label>
+                    <select name="ui_font" id="ui_font" class="form-control">
+                        <option value="sans" {% if settings.ui_font == 'sans' %}selected{% endif %}>Clean Sans-Serif (Modern UI)</option>
+                        <option value="serif" {% if settings.ui_font == 'serif' %}selected{% endif %}>Classic Serif (Classic Book)</option>
+                        <option value="mono" {% if settings.ui_font == 'mono' %}selected{% endif %}>Monospace (Tech Typewriter)</option>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Adjust primary interface and reader typeface style.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="ui_font_size" style="font-weight: 600;">Font Size Scale</label>
+                    <select name="ui_font_size" id="ui_font_size" class="form-control">
+                        <option value="compact" {% if settings.ui_font_size == 'compact' %}selected{% endif %}>Compact (Small 14px)</option>
+                        <option value="standard" {% if settings.ui_font_size == 'standard' %}selected{% endif %}>Standard (Medium 16px)</option>
+                        <option value="large" {% if settings.ui_font_size == 'large' %}selected{% endif %}>Large (Big 18px)</option>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Enforce text density for optimal readability.</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="ui_line_height" style="font-weight: 600;">Line Spacing (Line Height)</label>
+                <select name="ui_line_height" id="ui_line_height" class="form-control">
+                    <option value="cozy" {% if settings.ui_line_height == 'cozy' %}selected{% endif %}>Cozy (Dense 1.4)</option>
+                    <option value="standard" {% if settings.ui_line_height == 'standard' %}selected{% endif %}>Standard (Balanced 1.6)</option>
+                    <option value="spacious" {% if settings.ui_line_height == 'spacious' %}selected{% endif %}>Spacious (Tall 1.8)</option>
+                </select>
+                <small style="color: var(--text-secondary); font-size: 0.75rem;">Adjust height space between rows of text inside page bodies.</small>
+            </div>
+        </fieldset>
+
+        <!-- Sizing & Width Layouts -->
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Sizing & Width Layouts</legend>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ui_sidebar_width" style="font-weight: 600;">Sidebar Width</label>
+                    <select name="ui_sidebar_width" id="ui_sidebar_width" class="form-control">
+                        <option value="compact" {% if settings.ui_sidebar_width == 'compact' %}selected{% endif %}>Narrow Sidebar (220px)</option>
+                        <option value="standard" {% if settings.ui_sidebar_width == 'standard' %}selected{% endif %}>Standard Sidebar (280px)</option>
+                        <option value="wide" {% if settings.ui_sidebar_width == 'wide' %}selected{% endif %}>Wide Sidebar (320px)</option>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Adjust left-side flex width navigation pane.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="ui_content_width" style="font-weight: 600;">Content Reader Width</label>
+                    <select name="ui_content_width" id="ui_content_width" class="form-control">
+                        <option value="compact" {% if settings.ui_content_width == 'compact' %}selected{% endif %}>Focused Reading (620px)</option>
+                        <option value="standard" {% if settings.ui_content_width == 'standard' %}selected{% endif %}>Balanced View (750px)</option>
+                        <option value="wide" {% if settings.ui_content_width == 'wide' %}selected{% endif %}>Wide Screen View (950px)</option>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Adjust the main center text panel column size limit.</small>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Mind Map View Controls -->
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Mind Map Graph View</legend>
+
+            <div class="form-group">
+                <label for="ui_graph_labels" style="font-weight: 600;">Node Text Labels</label>
+                <select name="ui_graph_labels" id="ui_graph_labels" class="form-control">
+                    <option value="hover" {% if settings.ui_graph_labels == 'hover' %}selected{% endif %}>Show labels only when hover on nodes</option>
+                    <option value="all" {% if settings.ui_graph_labels == 'all' %}selected{% endif %}>Show all page labels constantly</option>
+                </select>
+                <small style="color: var(--text-secondary); font-size: 0.75rem;">Adjust whether node names always display or only highlight on mouseover.</small>
+            </div>
+        </fieldset>
+
+        <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.5rem;">Save Preferences</button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const accentSelect = document.getElementById("ui_accent_color");
+    const customGroup = document.getElementById("custom-accent-group");
+    const customInput = document.getElementById("ui_custom_accent");
+    const customLabel = document.getElementById("custom-accent-hex-label");
+    
+    const toggleCustomAccent = () => {
+        if (accentSelect.value === 'custom') {
+            customGroup.style.display = 'block';
+        } else {
+            customGroup.style.display = 'none';
+        }
+    };
+    
+    accentSelect.addEventListener("change", toggleCustomAccent);
+    customInput.addEventListener("input", () => {
+        customLabel.textContent = customInput.value.toUpperCase();
+    });
+    
+    toggleCustomAccent(); // Run initial check
+});
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}All Entries List // AatmaKosh{% endblock %}
+
+{% block content %}
+<div class="reader-container" style="max-width: 750px;">
+    <h2 style="font-family: var(--font-serif); margin-bottom: 1rem;">All Entries List</h2>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2rem;">A to Z list of all entries and names.</p>
+
+    <!-- Alphabet Quick Links -->
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+        {% for letter in sorted_letters %}
+            <a href="#letter-{{ letter }}" class="btn" style="padding: 0.25rem 0.6rem; font-size: 0.8rem; font-weight: bold;">{{ letter }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- Alphabet Sections -->
+    <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+        {% for letter in sorted_letters %}
+            <div id="letter-{{ letter }}" style="scroll-margin-top: 2rem;">
+                <h3 style="font-size: 1.5rem; font-family: var(--font-serif); border-bottom: 2px solid var(--text-primary); padding-bottom: 0.25rem; margin-bottom: 1rem; width: 40px; text-align: center;">
+                    {{ letter }}
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                    {% for entry in index_data[letter] %}
+                        <div style="font-size: 0.95rem;">
+                            <a href="{{ url_for('entries.view', slug=entry.slug) }}" style="text-decoration: none; font-weight: 500; color: var(--text-primary);" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                                {{ entry.title }}
+                            </a>
+                            <span class="meta-pill" style="font-size: 0.65rem; padding: 0.1rem 0.3rem; background-color: var(--bg-secondary); margin-left: 0.25rem;">
+                                {{ entry.entry_type | replace('_', ' ') | title }}
+                            </span>
+                            {% if entry.subtitle %}
+                                <div style="font-size: 0.75rem; color: var(--text-secondary); font-style: italic; margin-top: 0.1rem; line-height: 1.2;">
+                                    {{ entry.subtitle }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

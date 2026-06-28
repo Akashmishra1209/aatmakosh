@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ entry.title }} // AatmaKosh{% endblock %}
+
+{% block content %}
+<div class="reader-container">
+    <!-- Floating Table of Contents (if ## or ### headers exist) -->
+    {% if toc %}
+    <div class="toc-container">
+        <div class="toc-title">Table of Contents</div>
+        <ul class="toc-list">
+            {% for item in toc %}
+                <li class="toc-item-{{ item.level }}">
+                    <a href="#{{ item.anchor }}" class="toc-link">{{ item.title }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Entry Title Header & Metadata -->
+    <header class="entry-header">
+        {% if is_revision %}
+            <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: var(--border-radius-md); font-size: 0.85rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <span>⚠️ Viewing older page version from <strong>{{ revision_date | datetimeformat }}</strong></span>
+                <a href="{{ url_for('entries.view', slug=entry.slug) }}" class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Back to Current</a>
+            </div>
+        {% endif %}
+        
+        <h1>{{ entry.title }}</h1>
+        {% if entry.subtitle %}
+            <div class="entry-subtitle">{{ entry.subtitle }}</div>
+        {% endif %}
+
+        <div class="entry-metadata-panel">
+            <span class="meta-pill" style="background-color: var(--color-{{ entry.entry_type.lower() }}, var(--color-default)); color: var(--bg-primary); font-weight: 600;">
+                {{ entry.entry_type | replace('_', ' ') | title }}
+            </span>
+            <span class="meta-pill">
+                Status: <strong>{{ entry.epistemic_status }}</strong>
+            </span>
+            <span class="meta-pill">
+                Certainty: <strong>{{ (entry.confidence_score * 100) | int }}%</strong>
+            </span>
+            <span class="meta-pill">
+                Energy Level: <strong>{{ entry.energy_metric }}/5</strong>
+            </span>
+            <span class="meta-pill">
+                Mood: <strong>{{ entry.mood_valence }}</strong>
+            </span>
+            
+            {% if entry.historical_anchor_date %}
+                <span class="meta-pill">
+                    Happened on: <strong>{{ entry.historical_anchor_date | dateformat }}</strong>
+                </span>
+            {% endif %}
+            
+            {% if chapter %}
+                <span class="meta-pill">
+                    Life Era: <a href="{{ url_for('navigation.view_chapter', chapter_id=chapter.id) }}" style="text-decoration: none; font-weight: 600;">{{ chapter.title }}</a>
+                </span>
+            {% endif %}
+
+            {% if parent %}
+                <span class="meta-pill">
+                    Parent Entry: <a href="{{ url_for('entries.view', slug=parent.slug) }}" style="text-decoration: none; font-weight: 600;">{{ parent.title }}</a>
+                </span>
+            {% endif %}
+            
+            {% if entry.aliases %}
+                <span class="meta-pill">
+                    Other Names: <em>{{ entry.aliases }}</em>
+                </span>
+            {% endif %}
+
+            {% if entry.defined_by %}
+                <span class="meta-pill">
+                    Defined By: <strong>{{ entry.defined_by }}</strong>
+                </span>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Reading Body -->
+    <article class="entry-body">
+        {{ html_content | safe }}
+    </article>
+
+    <!-- Personal Definitions (if loading The Self and definitions exist) -->
+    {% if entry.slug == 'the-self' %}
+    <section style="margin-top: 3.5rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+        <h2 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">My Personal Definitions</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">My personal meanings and declarations of key terms and concepts:</p>
+        
+        {% if personal_definitions %}
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                {% for definition in personal_definitions %}
+                    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.25rem; border-radius: var(--border-radius-lg);">
+                        <h3 style="font-family: var(--font-serif); font-size: 1.15rem; margin-bottom: 0.25rem; font-weight: 600;">
+                            <a href="{{ url_for('entries.view', slug=definition.slug) }}" style="text-decoration: none; color: var(--text-primary);" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">{{ definition.title }}</a>
+                        </h3>
+                        {% if definition.subtitle %}
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); font-style: italic; margin-bottom: 0.25rem;">{{ definition.subtitle }}</div>
+                        {% endif %}
+                        {% if definition.defined_by %}
+                            <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.75rem;">By: <strong>{{ definition.defined_by }}</strong></div>
+                        {% endif %}
+                        <div style="font-size: 0.95rem; color: var(--text-primary); line-height: 1.5; font-family: var(--font-serif);">
+                            {{ definition.html | safe }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-style: italic; color: var(--text-secondary); font-size: 0.9rem;">No definitions recorded yet. Write a new entry and select "Definition" as type to see it here.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- Connections Map & Taxonomy -->
+    <section style="margin-top: 3.5rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+        <h2 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 1.5rem;">Entry Connections</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+            <!-- Outgoing links -->
+            <div>
+                <h3 style="font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--text-primary);">Links in this Entry</h3>
+                {% if outlinks %}
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+                        {% for link in outlinks %}
+                            <li>
+                                <span class="meta-pill" style="font-size: 0.7rem; padding: 0.1rem 0.4rem; background-color: var(--bg-secondary);">{{ link.link_type }}</span>
+                                <a href="{{ url_for('entries.view', slug=link.slug) }}" class="wikilink wikilink-{{ link.link_type | lower }}">{{ link.title }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">No outgoing links.</p>
+                {% endif %}
+            </div>
+
+            <!-- Backlinks -->
+            <div>
+                <h3 style="font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--text-primary);">Links to this Entry</h3>
+                {% if backlinks %}
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+                        {% for link in backlinks %}
+                            <li>
+                                <span class="meta-pill" style="font-size: 0.7rem; padding: 0.1rem 0.4rem; background-color: var(--bg-secondary);">{{ link.link_type }}</span>
+                                <a href="{{ url_for('entries.view', slug=link.slug) }}" class="wikilink wikilink-{{ link.link_type | lower }}">{{ link.title }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">No other pages link to this page.</p>
+                {% endif %}
+            </div>
+
+            <!-- Tags list -->
+            <div>
+                <h3 style="font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--text-primary);">Tags / Labels</h3>
+                {% if tag_list %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        {% for tag in tag_list %}
+                            <a href="{{ url_for('search.index', q='tag:' ~ tag) }}" class="meta-pill" style="text-decoration: none; color: var(--text-primary);">#{{ tag }}</a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">No tags mapped.</p>
+                {% endif %}
+            </div>
+
+            <!-- Child entries -->
+            <div>
+                <h3 style="font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--text-primary);">Sub-pages (Children)</h3>
+                {% if children %}
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+                        {% for child in children %}
+                            <li>
+                                <span class="meta-pill" style="font-size: 0.7rem; padding: 0.1rem 0.4rem; background-color: var(--color-{{ child.entry_type.lower() }}, var(--color-default)); color: var(--bg-primary);">
+                                    {{ child.entry_type | replace('_', ' ') | title }}
+                                </span>
+                                <a href="{{ url_for('entries.view', slug=child.slug) }}" style="text-decoration: none; font-weight: 500;">{{ child.title }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">No sub-pages.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Version History panel -->
+    {% if not is_revision and revisions and revisions|length > 1 %}
+    <section style="margin-top: 3.5rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+        <h2 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 1.5rem;">Entry Version History</h2>
+        <div style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 1rem; background-color: var(--bg-card);">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
+                        <th style="padding-bottom: 0.5rem;">Saved Date</th>
+                        <th style="padding-bottom: 0.5rem;">Entry Size</th>
+                        <th style="padding-bottom: 0.5rem; text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rev in revisions %}
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 0.5rem 0;">{{ rev.changed_at | datetimeformat }}</td>
+                            <td style="padding: 0.5rem 0;">{{ rev.size }} characters</td>
+                            <td style="padding: 0.5rem 0; text-align: right;">
+                                <a href="{{ url_for('entries.view_revision', revision_id=rev.id) }}" style="font-weight: 500;">View Version</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Footer Controls -->
+    {% if not is_revision %}
+    <div style="margin-top: 4rem; display: flex; gap: 1rem; align-items: center; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+        <a href="{{ url_for('entries.edit', slug=entry.slug) }}" class="btn btn-primary">Edit Entry</a>
+        <form action="{{ url_for('entries.delete', slug=entry.slug) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this entry? Deleting entries is not recommended because it removes your life history.');" style="margin: 0;">
+            <button type="submit" class="btn" style="color: var(--color-intellectual); border-color: rgba(220, 38, 38, 0.2);">Delete Entry</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AatmaKosh // My Life Book{% endblock %}</title>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+
+    <!-- Dynamic User Personalization Settings -->
+    <style>
+        :root {
+            /* Font Family Override */
+            {% if settings.ui_font == 'serif' %}
+            --font-sans: var(--font-serif);
+            {% elif settings.ui_font == 'mono' %}
+            --font-sans: var(--font-mono);
+            {% endif %}
+            
+            /* Font Size Override */
+            {% if settings.ui_font_size == 'compact' %}
+            font-size: 14px;
+            {% elif settings.ui_font_size == 'large' %}
+            font-size: 18px;
+            {% else %}
+            font-size: 16px;
+            {% endif %}
+            
+            /* Sidebar Width Override */
+            {% if settings.ui_sidebar_width == 'compact' %}
+            --sidebar-width: 220px;
+            {% elif settings.ui_sidebar_width == 'wide' %}
+            --sidebar-width: 320px;
+            {% else %}
+            --sidebar-width: 280px;
+            {% endif %}
+            
+            /* Content Container Max Width Override */
+            {% if settings.ui_content_width == 'compact' %}
+            --max-width-content: 620px;
+            {% elif settings.ui_content_width == 'wide' %}
+            --max-width-content: 950px;
+            {% else %}
+            --max-width-content: 750px;
+            {% endif %}
+
+            /* Accent Color Override */
+            {% if settings.ui_accent_color == 'custom' %}
+            --accent-color: {{ settings.ui_custom_accent }};
+            --accent-glow: {{ settings.ui_custom_accent }}14;
+            {% elif settings.ui_accent_color == 'indigo' %}
+            --accent-color: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.05);
+            {% elif settings.ui_accent_color == 'forest' %}
+            --accent-color: #059669;
+            --accent-glow: rgba(5, 150, 105, 0.05);
+            {% elif settings.ui_accent_color == 'crimson' %}
+            --accent-color: #dc2626;
+            --accent-glow: rgba(220, 38, 38, 0.05);
+            {% elif settings.ui_accent_color == 'violet' %}
+            --accent-color: #9333ea;
+            --accent-glow: rgba(147, 51, 234, 0.05);
+            {% elif settings.ui_accent_color == 'charcoal' %}
+            --accent-color: #27272a;
+            --accent-glow: rgba(39, 39, 42, 0.05);
+            {% endif %}
+            
+            /* Line Spacing Override */
+            {% if settings.ui_line_height == 'cozy' %}
+            --line-height-body: 1.4;
+            {% elif settings.ui_line_height == 'spacious' %}
+            --line-height-body: 1.8;
+            {% else %}
+            --line-height-body: 1.6;
+            {% endif %}
+        }
+        
+        body {
+            line-height: var(--line-height-body) !important;
+        }
+        
+        /* Apply Sidebar Width Override */
+        .system-sidebar {
+            width: var(--sidebar-width) !important;
+        }
+        .app-main {
+            margin-left: var(--sidebar-width) !important;
+            width: calc(100% - var(--sidebar-width)) !important;
+        }
+        @media (max-width: 992px) {
+            .app-main {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="theme-{{ settings.ui_theme }}">
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="system-sidebar">
+            <div class="sidebar-brand">
+                <a href="{{ url_for('dashboard.index') }}">
+                    <span class="brand-title">{{ settings.brand_title }}</span>
+                    <span class="brand-subtitle">{{ settings.brand_subtitle }}</span>
+                </a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <!-- The Heart of the App: The Self profile page link -->
+                <a href="{{ url_for('navigation.the_self') }}" class="nav-item {% if request.path == '/entry/the-self' or request.path == '/the-self' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    The Self
+                </a>
+                
+                <a href="{{ url_for('navigation.definitions_grid') }}" class="nav-item {% if request.endpoint == 'navigation.definitions_grid' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Definitions
+                </a>
+
+                <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.blueprint == 'dashboard' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    Home
+                </a>
+                
+                <a href="{{ url_for('entries.create') }}" class="nav-item {% if request.blueprint == 'entries' and request.endpoint != 'entries.view' and 'the-self' not in request.path %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    Write
+                </a>
+                
+                <a href="{{ url_for('navigation.timeline') }}" class="nav-item {% if request.endpoint == 'navigation.timeline' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    By Date (Timeline)
+                </a>
+                
+                <a href="{{ url_for('navigation.calendar') }}" class="nav-item {% if request.endpoint == 'navigation.calendar' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Calendar
+                </a>
+                
+                <a href="{{ url_for('navigation.master_index') }}" class="nav-item {% if request.endpoint == 'navigation.master_index' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    A to Z List
+                </a>
+                
+                <a href="{{ url_for('navigation.tags_matrix') }}" class="nav-item {% if request.endpoint == 'navigation.tags_matrix' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                    Categories & Tags
+                </a>
+                
+                <a href="{{ url_for('navigation.graph_visualizer') }}" class="nav-item {% if request.endpoint == 'navigation.graph_visualizer' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                    Mind Map (Graph)
+                </a>
+                
+                <a href="{{ url_for('navigation.chapters_list') }}" class="nav-item {% if request.blueprint == 'navigation' and 'chapter' in request.endpoint %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    Life Eras (Chapters)
+                </a>
+                <a href="{{ url_for('navigation.personalize_panel') }}" class="nav-item {% if request.endpoint == 'navigation.personalize_panel' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 14.7255 3.09032 17.1962 4.85857 19C5.35626 19.508 5.49845 20.2526 5.21543 20.8997L5.05078 21.2778C4.8398 21.7616 5.19532 22 5.72288 22H12Z"></path><circle cx="7.5" cy="10.5" r="1.5"></circle><circle cx="11.5" cy="7.5" r="1.5"></circle><circle cx="16.5" cy="9.5" r="1.5"></circle><circle cx="15.5" cy="14.5" r="1.5"></circle></svg>
+                    Personalize
+                </a>
+                
+                <a href="{{ url_for('navigation.settings_panel') }}" class="nav-item {% if request.endpoint == 'navigation.settings_panel' %}active{% endif %}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    Settings
+                </a>
+            </nav>
+
+            <!-- Sidebar Telemetry Footer -->
+            <div class="sidebar-footer">
+                <div class="sidebar-stats-header">My Book Stats</div>
+                <div class="sidebar-stats-grid">
+                    <div class="sidebar-stat-card">
+                        <div class="sidebar-stat-val">{{ global_total_entries }}</div>
+                        <div class="sidebar-stat-lbl">Entries</div>
+                    </div>
+                    <div class="sidebar-stat-card">
+                        <div class="sidebar-stat-val">{{ global_graph_density }}</div>
+                        <div class="sidebar-stat-lbl">Rate</div>
+                    </div>
+                    <div class="sidebar-stat-card">
+                        <div class="sidebar-stat-val">{{ global_writing_streak }}d</div>
+                        <div class="sidebar-stat-lbl">Streak</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Flash alerts messaging -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for message in messages %}
+                            <div class="flash-message">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="main-content-wrapper">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

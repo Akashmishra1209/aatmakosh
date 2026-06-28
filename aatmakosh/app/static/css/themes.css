@@ -1,0 +1,164 @@
+/* CSS Custom Properties & Themes */
+
+:root {
+    /* System Serif Stack */
+    --font-serif: Charter, Georgia, "Bitstream Charter", "Playfair Display", "Times New Roman", serif;
+    /* System Sans-Serif Stack for UI */
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* System Monospace Stack */
+    --font-mono: ui-monospace, SFMono-Regular, SF Pro Text, Menlo, Monaco, Consolas, monospace;
+
+    /* Common layout tokens */
+    --max-width-content: 680px;
+    --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --border-radius-sm: 4px;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+}
+
+/* Light Theme (Default) */
+:root {
+    --bg-primary: #fcfcfc;
+    --bg-secondary: #f4f4f5;
+    --bg-card: #ffffff;
+    --text-primary: #18181b;
+    --text-secondary: #71717a;
+    --text-muted: #a1a1aa;
+    --border-color: #e4e4e7;
+    --accent-color: #27272a;
+    --accent-glow: rgba(39, 39, 42, 0.05);
+    
+    /* Semantic Entry Colors (Muted, sophisticated values) */
+    --color-belief: #4f46e5;
+    --color-principle: #0891b2;
+    --color-value: #059669;
+    --color-memory: #d97706;
+    --color-story: #c026d3;
+    --color-intellectual: #dc2626;
+    --color-default: #71717a;
+}
+
+/* Dark Theme */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-primary: #09090b;
+        --bg-secondary: #18181b;
+        --bg-card: #121214;
+        --text-primary: #f4f4f5;
+        --text-secondary: #a1a1aa;
+        --text-muted: #52525b;
+        --border-color: #27272a;
+        --accent-color: #fafafa;
+        --accent-glow: rgba(250, 250, 250, 0.05);
+        
+        /* Semantic Entry Colors (Muted, sophisticated values for Dark Mode) */
+        --color-belief: #818cf8;
+        --color-principle: #22d3ee;
+        --color-value: #34d399;
+        --color-memory: #fbbf24;
+        --color-story: #e879f9;
+        --color-intellectual: #f87171;
+        --color-default: #a1a1aa;
+    }
+}
+
+/* Manual Theme Class Overrides */
+body.theme-light {
+    --bg-primary: #fcfcfc;
+    --bg-secondary: #f4f4f5;
+    --bg-card: #ffffff;
+    --text-primary: #18181b;
+    --text-secondary: #71717a;
+    --text-muted: #a1a1aa;
+    --border-color: #e4e4e7;
+    --accent-color: #27272a;
+    --accent-glow: rgba(39, 39, 42, 0.05);
+    
+    --color-belief: #4f46e5;
+    --color-principle: #0891b2;
+    --color-value: #059669;
+    --color-memory: #d97706;
+    --color-story: #c026d3;
+    --color-intellectual: #dc2626;
+    --color-default: #71717a;
+}
+
+body.theme-dark {
+    --bg-primary: #09090b;
+    --bg-secondary: #18181b;
+    --bg-card: #121214;
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #52525b;
+    --border-color: #27272a;
+    --accent-color: #fafafa;
+    --accent-glow: rgba(250, 250, 250, 0.05);
+    
+    --color-belief: #818cf8;
+    --color-principle: #22d3ee;
+    --color-value: #34d399;
+    --color-memory: #fbbf24;
+    --color-story: #e879f9;
+    --color-intellectual: #f87171;
+    --color-default: #a1a1aa;
+}
+
+body.theme-sepia {
+    --bg-primary: #fcf6e8;
+    --bg-secondary: #f3ebd6;
+    --bg-card: #fbf8f0;
+    --text-primary: #433422;
+    --text-secondary: #8c775e;
+    --text-muted: #af9b84;
+    --border-color: #e6dcc5;
+    --accent-color: #704214;
+    --accent-glow: rgba(112, 66, 20, 0.05);
+    
+    --color-belief: #8b0000;
+    --color-principle: #008080;
+    --color-value: #2e8b57;
+    --color-memory: #b8860b;
+    --color-story: #c71585;
+    --color-intellectual: #a52a2a;
+    --color-default: #8c775e;
+}
+
+body.theme-slate {
+    --bg-primary: #f0f4f5;
+    --bg-secondary: #e2e9eb;
+    --bg-card: #f6f8f9;
+    --text-primary: #2d3e42;
+    --text-secondary: #5c7277;
+    --text-muted: #83979b;
+    --border-color: #d1dedf;
+    --accent-color: #2b7080;
+    --accent-glow: rgba(43, 112, 128, 0.05);
+    
+    --color-belief: #3b5998;
+    --color-principle: #1dcaff;
+    --color-value: #2ecc71;
+    --color-memory: #f39c12;
+    --color-story: #9b59b6;
+    --color-intellectual: #e74c3c;
+    --color-default: #5c7277;
+}
+
+body.theme-oled {
+    --bg-primary: #000000;
+    --bg-secondary: #0c0c0e;
+    --bg-card: #050505;
+    --text-primary: #fbfbfb;
+    --text-secondary: #7d7f85;
+    --text-muted: #3d3e42;
+    --border-color: #1c1c1f;
+    --accent-color: #ffffff;
+    --accent-glow: rgba(255, 255, 255, 0.05);
+    
+    --color-belief: #5c6bc0;
+    --color-principle: #26c6da;
+    --color-value: #66bb6a;
+    --color-memory: #ffca28;
+    --color-story: #ab47bc;
+    --color-intellectual: #ef5350;
+    --color-default: #7d7f85;
+}

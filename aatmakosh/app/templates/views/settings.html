@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings & Personalization // AatmaKosh{% endblock %}
+
+{% block content %}
+<div class="reader-container" style="max-width: 650px;">
+    <h2 style="font-family: var(--font-serif); margin-bottom: 0.5rem; font-size: 2rem;">Settings & Personalization</h2>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2.5rem;">Customize your personal knowledge base name, display values, and visual theme settings.</p>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 1.75rem;">
+        <!-- Brand Personalization -->
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Book Branding</legend>
+            
+            <div class="form-group">
+                <label for="brand_title" style="font-weight: 600;">Main Book Title</label>
+                <input type="text" name="brand_title" id="brand_title" class="form-control" value="{{ settings.brand_title }}" required autocomplete="off">
+                <small style="color: var(--text-secondary); font-size: 0.75rem;">Displays at the top of the sidebar. Default: AATMAKOSH</small>
+            </div>
+
+            <div class="form-group">
+                <label for="brand_subtitle" style="font-weight: 600;">Subtitle / Translation</label>
+                <input type="text" name="brand_subtitle" id="brand_subtitle" class="form-control" value="{{ settings.brand_subtitle }}" autocomplete="off">
+                <small style="color: var(--text-secondary); font-size: 0.75rem;">Small sub-heading in the brand logo. Default: आत्मकोश</small>
+            </div>
+        </fieldset>
+
+        <!-- User Profile Personalization -->
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Author Profile</legend>
+
+            <div class="form-group">
+                <label for="user_name" style="font-weight: 600;">Your Name / Pen Name</label>
+                <input type="text" name="user_name" id="user_name" class="form-control" value="{{ settings.user_name }}" required autocomplete="off">
+                <small style="color: var(--text-secondary); font-size: 0.75rem;">Your name used on the homepage dashboard. Default: Journalist</small>
+            </div>
+        </fieldset>
+
+        <!-- Gemini API Integration -->
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Gemini API Integration</legend>
+            
+            <div class="form-group">
+                <label for="gemini_enable" style="font-weight: 600; display: flex; align-items: center; gap: 0.5rem; text-transform: none;">
+                    <input type="checkbox" name="gemini_enable" id="gemini_enable" value="true" {% if settings.gemini_enable == 'true' %}checked{% endif %} style="width: auto; margin: 0;">
+                    Enable Gemini Integration
+                </label>
+                <small style="color: var(--text-secondary); font-size: 0.75rem;">Enable Socratic reflections, cognitive bias detection, and tag/link suggestions.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="gemini_api_key" style="font-weight: 600;">Gemini API Key</label>
+                <input type="password" name="gemini_api_key" id="gemini_api_key" class="form-control" value="{{ settings.gemini_api_key }}" placeholder="AIzaSy..." autocomplete="off">
+                <small style="color: var(--text-secondary); font-size: 0.75rem;">Provide your Gemini API key. It remains local to your device.</small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gemini_api_url" style="font-weight: 600;">API Base URL</label>
+                    <input type="text" name="gemini_api_url" id="gemini_api_url" class="form-control" value="{{ settings.gemini_api_url }}" placeholder="https://generativelanguage.googleapis.com/v1beta/openai">
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Gemini-compatible base URL. Default is Google's OpenAI endpoint.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="gemini_model" style="font-weight: 600;">Model Name</label>
+                    <input type="text" name="gemini_model" id="gemini_model" class="form-control" value="{{ settings.gemini_model }}" placeholder="gemini-1.5-flash">
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Model used for generation (e.g. gemini-1.5-flash, gemini-2.0-flash).</small>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Entry Defaults -->
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Entry Defaults</legend>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="default_confidence" style="font-weight: 600;">Default Certainty % (0.0 to 1.0)</label>
+                    <input type="number" step="0.05" min="0.0" max="1.0" name="default_confidence" id="default_confidence" class="form-control" value="{{ settings.default_confidence }}" required>
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Initial certainty score for new entries.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="default_review_interval" style="font-weight: 600;">Default Review Cycle (Days)</label>
+                    <input type="number" name="default_review_interval" id="default_review_interval" class="form-control" value="{{ settings.default_review_interval }}" required>
+                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Interval for re-reading entries.</small>
+                </div>
+            </div>
+        </fieldset>
+
+        <div style="margin-top: 1rem;">
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.5rem;">Save Settings</button>
+        </div>
+    </form>
+
+    <!-- Backup & Restore -->
+    <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+        <fieldset style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.5rem;">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); padding: 0 0.5rem;">Backup & Restore</legend>
+
+            <!-- Export -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem;">
+                <div style="flex-grow: 1; max-width: 400px;">
+                    <label style="font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Export Backup</label>
+                    <p style="color: var(--text-secondary); font-size: 0.8rem; line-height: 1.4; margin: 0;">
+                        Download a complete JSON snapshot of all your entries, connections, tags, revisions, chapters, and configuration settings.
+                    </p>
+                </div>
+                <a href="{{ url_for('navigation.settings_export') }}" class="btn btn-primary" style="padding: 0.6rem 1.2rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                    📥 Export JSON
+                </a>
+            </div>
+
+            <!-- Import -->
+            <form action="{{ url_for('navigation.settings_import') }}" method="POST" enctype="multipart/form-data" onsubmit="return confirm('WARNING: Importing will overwrite all your current entries, connections, and chapters with the backup contents. Are you sure you want to proceed?');">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div style="flex-grow: 1; max-width: 400px;">
+                        <label style="font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Import Backup</label>
+                        <p style="color: var(--text-secondary); font-size: 0.8rem; line-height: 1.4; margin-bottom: 0.5rem;">
+                            Restore your data from a previously exported JSON backup file. This will replace all current contents.
+                        </p>
+                        <input type="file" name="backup_file" accept=".json" required style="font-size: 0.8rem; color: var(--text-secondary);">
+                    </div>
+                    <button type="submit" class="btn" style="padding: 0.6rem 1.2rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+                        📤 Import JSON
+                    </button>
+                </div>
+            </form>
+        </fieldset>
+    </div>
+
+    <!-- Danger Zone / Data Reset -->
+    <div style="margin-top: 3rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+        <fieldset style="border: 1px solid rgba(220, 38, 38, 0.2); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; gap: 1.25rem; background-color: rgba(220, 38, 38, 0.01);">
+            <legend style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--color-intellectual); padding: 0 0.5rem;">Danger Zone</legend>
+
+            <div class="form-group">
+                <label style="font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Clear All Data</label>
+                <p style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 1.25rem; line-height: 1.4;">
+                    This will permanently delete all your entries, connections, tags, revisions, and life eras. Visual settings and personalization preferences will be kept. This action is irreversible.
+                </p>
+                
+                <button type="submit" form="reset-db-form" class="btn" style="color: var(--color-intellectual); border-color: rgba(220, 38, 38, 0.3); background-color: transparent;" onmouseover="this.style.backgroundColor='rgba(220, 38, 38, 0.08)';" onmouseout="this.style.backgroundColor='transparent';">
+                    Clear All Content
+                </button>
+            </div>
+        </fieldset>
+    </div>
+
+    <form id="reset-db-form" action="{{ url_for('navigation.settings_reset') }}" method="POST" onsubmit="return confirm('WARNING: This will permanently delete all your entries, connections, and chapters. Are you absolutely sure? This cannot be undone.');" style="display: none;"></form>
+</div>
+{% endblock %}

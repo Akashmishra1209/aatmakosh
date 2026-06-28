@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Home // AatmaKosh{% endblock %}
+
+{% block content %}
+<!-- Welcome Header Banner -->
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h2 style="font-family: var(--font-serif); font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">{{ settings.user_name }}'s Journal</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">Welcome back. Today is {{ today_date }}.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('entries.create') }}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem;">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Write Entry
+        </a>
+    </div>
+</div>
+
+<!-- Sleek Search/Command Bar -->
+<div class="intent-container" style="margin-bottom: 2.5rem;">
+    <div style="position: relative; max-width: 600px;">
+        <span style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; display: flex; align-items: center;">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </span>
+        <input type="text" id="unified-intent-box" class="intent-box" style="padding-left: 2.75rem; padding-top: 0.8rem; padding-bottom: 0.8rem; font-size: 0.95rem; border-radius: var(--border-radius-md);" placeholder="Search entries, write /new, /graph..." autofocus autocomplete="off">
+    </div>
+</div>
+
+<!-- --- TELEMETRY DASHBOARD METRICS --- -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+    <!-- Card 1: Total Entries -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; align-items: center; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <div style="background-color: var(--bg-secondary); color: var(--text-primary); padding: 0.75rem; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        </div>
+        <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; letter-spacing: 0.05em;">Total Entries</div>
+            <div style="font-size: 1.75rem; font-family: var(--font-serif); font-weight: 700; color: var(--text-primary); margin-top: 0.15rem;">{{ total_entries }}</div>
+        </div>
+    </div>
+
+    <!-- Card 2: Connection Density -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; align-items: center; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <div style="background-color: var(--bg-secondary); color: var(--text-primary); padding: 0.75rem; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        </div>
+        <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; letter-spacing: 0.05em;">Link Density</div>
+            <div style="font-size: 1.75rem; font-family: var(--font-serif); font-weight: 700; color: var(--text-primary); margin-top: 0.15rem;">{{ graph_density }}</div>
+        </div>
+    </div>
+
+    <!-- Card 3: Streak Rate -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; align-items: center; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <div style="background-color: var(--bg-secondary); color: var(--text-primary); padding: 0.75rem; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        </div>
+        <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; letter-spacing: 0.05em;">Writing Streak</div>
+            <div style="font-size: 1.75rem; font-family: var(--font-serif); font-weight: 700; color: var(--text-primary); margin-top: 0.15rem;">{{ writing_streak }} Days</div>
+        </div>
+    </div>
+
+    <!-- Card 4: Review Coverage -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); display: flex; align-items: center; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <div style="background-color: var(--bg-secondary); color: var(--text-primary); padding: 0.75rem; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+        <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; letter-spacing: 0.05em;">Review Coverage</div>
+            <div style="font-size: 1.75rem; font-family: var(--font-serif); font-weight: 700; color: var(--text-primary); margin-top: 0.15rem;">{{ review_coverage }}%</div>
+        </div>
+    </div>
+</div>
+
+<!-- --- CHARTS & TELEMETRY VISUALS --- -->
+<div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; margin-bottom: 4rem; flex-wrap: wrap;">
+    <!-- Entry Type Distribution (Bar Chart) -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 2rem; border-radius: var(--border-radius-lg); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <h3 style="font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; color: var(--text-primary);">
+            Entry Type Distribution
+        </h3>
+        
+        {% if type_counts %}
+            <!-- Calculate max count to scale widths -->
+            {% set max_count = type_counts[0].count %}
+            <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                {% for tc in type_counts %}
+                    {% set pct = (tc.count / max_count * 100) | int %}
+                    <div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.35rem; text-transform: capitalize;">
+                            <span>{{ tc.entry_type | replace('_', ' ') }}</span>
+                            <span style="color: var(--text-secondary);">{{ tc.count }} entries</span>
+                        </div>
+                        <div style="background-color: var(--bg-secondary); height: 8px; border-radius: var(--border-radius-sm); overflow: hidden; position: relative;">
+                            <div style="background-color: var(--color-{{ tc.entry_type.lower() }}, var(--color-default)); width: {{ pct }}%; height: 100%; border-radius: var(--border-radius-sm);"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-style: italic; color: var(--text-secondary); font-size: 0.85rem;">No entries recorded yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Mood & Energy Analytics -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 2rem; border-radius: var(--border-radius-lg); box-shadow: 0 1px 3px rgba(0,0,0,0.02); display: flex; flex-direction: column; gap: 2rem;">
+        <div>
+            <h3 style="font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; color: var(--text-primary);">
+                Mood Landscape
+            </h3>
+            {% if mood_counts %}
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                    {% for mc in mood_counts %}
+                        <span class="meta-pill" style="font-size: 0.8rem; padding: 0.3rem 0.6rem; display: flex; align-items: center; gap: 0.25rem;">
+                            <strong>{{ mc.mood_valence }}</strong>
+                            <span style="opacity: 0.6; font-size: 0.75rem;">({{ mc.count }})</span>
+                        </span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="font-style: italic; color: var(--text-secondary); font-size: 0.85rem;">No mood metrics tracked yet.</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <h3 style="font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; color: var(--text-primary);">
+                Average Vitality / Energy
+            </h3>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="font-size: 2.25rem; font-weight: 700; font-family: var(--font-serif); color: var(--text-primary);">{{ avg_energy }}</div>
+                <div>
+                    <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600; color: var(--text-secondary);">Out of 5.0</div>
+                    <div style="display: flex; gap: 0.15rem; margin-top: 0.15rem;">
+                        {% for i in range(1, 6) %}
+                            <span style="font-size: 1.1rem; color: {% if i <= avg_energy %}#facc15{% else %}var(--border-color){% endif %};">★</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- --- CONTENT UTILITY GRIDS --- -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+    <!-- Column 1: On This Day -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <h3 style="font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            On This Day (Echoes)
+        </h3>
+        {% if historical_echoes %}
+            <div class="echo-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for echo in historical_echoes %}
+                    <div class="echo-item" style="border-bottom: 1px solid var(--bg-secondary); padding-bottom: 0.75rem;">
+                        <div class="echo-meta" style="font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 0.25rem; display: flex; justify-content: space-between;">
+                            <span class="meta-pill" style="background-color: var(--color-{{ echo.entry_type.lower() }}, var(--color-default)); color: var(--bg-primary); padding: 0.05rem 0.3rem;">
+                                {{ echo.entry_type | replace('_', ' ') | title }}
+                            </span>
+                            <span>{{ echo.historical_anchor_date or echo.created_at | dateformat }}</span>
+                        </div>
+                        <div style="font-size: 0.95rem; font-weight: 500;">
+                            <a href="{{ url_for('entries.view', slug=echo.slug) }}" style="text-decoration: none; color: var(--text-primary);" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">{{ echo.title }}</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">No past memories for today.</p>
+        {% endif %}
+    </div>
+
+    <!-- Column 2: Entries to Review -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <h3 style="font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            Entries to Review
+        </h3>
+        {% if introspective_entries %}
+            <div class="echo-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for entry in introspective_entries %}
+                    <div class="echo-item" style="border-bottom: 1px solid var(--bg-secondary); padding-bottom: 0.75rem;">
+                        <div class="echo-meta" style="font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 0.25rem; display: flex; justify-content: space-between;">
+                            <span class="meta-pill" style="background-color: var(--color-{{ entry.entry_type.lower() }}, var(--color-default)); color: var(--bg-primary); padding: 0.05rem 0.3rem;">
+                                {{ entry.entry_type | replace('_', ' ') | title }}
+                            </span>
+                            <span>{{ entry.last_reviewed_at | dateformat }}</span>
+                        </div>
+                        <div style="font-size: 0.95rem; font-weight: 500;">
+                            <a href="{{ url_for('entries.view', slug=entry.slug) }}" style="text-decoration: none; color: var(--text-primary);" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">{{ entry.title }}</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">No pages need review.</p>
+        {% endif %}
+    </div>
+
+    <!-- Column 3: Recently Updated -->
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--border-radius-lg); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <h3 style="font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            Recently Updated
+        </h3>
+        {% if recent_entries %}
+            <div class="recent-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for entry in recent_entries %}
+                    <div class="recent-item" style="border-bottom: 1px solid var(--bg-secondary); padding-bottom: 0.75rem;">
+                        <div class="recent-meta" style="font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 0.25rem; display: flex; justify-content: space-between;">
+                            <span class="meta-pill" style="background-color: var(--color-{{ entry.entry_type.lower() }}, var(--color-default)); color: var(--bg-primary); padding: 0.05rem 0.3rem;">
+                                {{ entry.entry_type | replace('_', ' ') | title }}
+                            </span>
+                            <span>{{ entry.updated_at | datetimeformat }}</span>
+                        </div>
+                        <div style="font-size: 0.95rem; font-weight: 500;">
+                            <a href="{{ url_for('entries.view', slug=entry.slug) }}" style="text-decoration: none; color: var(--text-primary);" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">{{ entry.title }}</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">No pages updated yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
